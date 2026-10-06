@@ -12,7 +12,7 @@ SAIL="$ROOT_DIR/bin/sail.sh"
 BIN_DIR="$HOME/.local/bin"
 
 declare -A LINKS
-for name in php composer artisan art node npm npx; do
+for name in php composer artisan art; do
     LINKS["$name"]="$DISPATCH"
 done
 LINKS["sail"]="$SAIL"

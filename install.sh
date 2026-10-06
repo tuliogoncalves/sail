@@ -18,7 +18,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISPATCH="$ROOT_DIR/bin/sail-dispatch.sh"
 SAIL="$ROOT_DIR/bin/sail.sh"
 BIN_DIR="$HOME/.local/bin"
-COMMANDS=(php composer artisan art node npm npx)
+COMMANDS=(php composer artisan art)
 
 declare -A LINKS
 for name in "${COMMANDS[@]}"; do
