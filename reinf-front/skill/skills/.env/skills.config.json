@@ -1,0 +1,6 @@
+{
+  "defaults": {
+    "namespace": "@efd-reinf",
+    "sharedModulePath": "packages/shared"
+  }
+}

@@ -14,7 +14,7 @@ services:
             - "3000:3000"
             - "4000:4000"
         volumes:
-            - ~/projects/sail_runners/financas:/var/www
+            - /home/tulio/projects/financas:/var/www
         networks:
             - proxy
 
