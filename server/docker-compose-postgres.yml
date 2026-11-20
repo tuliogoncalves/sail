@@ -1,0 +1,28 @@
+
+name: sail-db
+
+networks:
+  proxy:
+    name: proxy
+    external: true
+
+services:
+  postgres:
+    container_name: postgres
+    image: postgres:16-alpine
+    hostname: postgres.sail
+    restart: unless-stopped
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "Psswd#123"
+      # POSTGRES_DB: '${DB_DATABASE}'
+      PGPASSWORD: "Psswd#123"
+    volumes:
+      - pgsql:/var/lib/postgresql/data
+    networks:
+      - proxy
+
+volumes:
+  pgsql:

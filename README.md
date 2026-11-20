@@ -18,12 +18,11 @@ sail_runners/
 │   └── sail-dispatch.sh     # dispatcher usado pelos symlinks php/composer/artisan/node/npm/npx
 ├── server/                  # infraestrutura compartilhada: proxy, bancos, redis + template de projeto
 │   ├── docker-compose-proxy.yml     # Nginx Proxy Manager (proxy reverso)
-│   ├── docker-compose-db.yml        # MariaDB + Redis
 │   ├── docker-compose-mariadb.yml   # MariaDB isolado
 │   ├── docker-compose-mysql8.yml    # MySQL 8 isolado
+│   ├── docker-compose-postgres.yml  # PostgreSQL isolado
 │   ├── docker-compose-sqlserver.yml # SQL Server isolado
 │   ├── docker-compose-redis.yml     # Redis isolado
-│   ├── docker-compose-dev.yml       # template de projeto (php/nginx/nodejs)
 │   └── sail_builders/               # arquivos de apoio para criar novos projetos (env, README, conf)
 ├── efd-reinf/                # projeto Laravel (PHP 7.4 + nginx)
 ├── sped-efdreinf/             # projeto Laravel (PHP 7.4 + nginx)
@@ -35,7 +34,7 @@ sail_runners/
 Cada projeto roda em containers próprios (`php`, `nginx`, `nodejs`, etc.) e
 todos se conectam a uma rede Docker externa chamada `proxy`, compartilhada
 com o Nginx Proxy Manager e com os bancos de dados (`mariadb`, `redis`,
-`mysql`, `sqlserver`) definidos em `server/`.
+`mysql`, `postgres`, `sqlserver`) definidos em `server/`.
 
 ## Pré-requisitos
 
@@ -99,6 +98,7 @@ sail server db up -d         # MariaDB + Redis
 # alternativas isoladas:
 sail server mariadb up -d
 sail server mysql8 up -d
+sail server postgres up -d
 sail server sqlserver up -d
 sail server redis up -d
 ```
