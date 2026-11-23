@@ -23,6 +23,7 @@ sail_runners/
 │   ├── docker-compose-postgres.yml  # PostgreSQL isolado
 │   ├── docker-compose-sqlserver.yml # SQL Server isolado
 │   ├── docker-compose-redis.yml     # Redis isolado
+│   ├── docker-compose-smtp.yml      # Mailpit isolado (SMTP + Web UI)
 │   └── sail_builders/               # arquivos de apoio para criar novos projetos (env, README, conf)
 ├── efd-reinf/                # projeto Laravel (PHP 7.4 + nginx)
 ├── sped-efdreinf/             # projeto Laravel (PHP 7.4 + nginx)
@@ -101,6 +102,7 @@ sail server mysql8 up -d
 sail server postgres up -d
 sail server sqlserver up -d
 sail server redis up -d
+sail server smtp up -d       # Mailpit (Web UI em http://127.0.0.1:8025, SMTP na porta 1025)
 ```
 
 > A primeira vez que o admin do Nginx Proxy Manager é acessado
@@ -176,7 +178,7 @@ sail art db:seed
 | `efd-reinf`      | PHP 7.4 + Nginx (porta 8000)     | `docker-compose.yml`          |
 | `sped-efdreinf`  | PHP 7.4 + Nginx                 | `docker-compose.yml`          |
 | `financas`       | Node 20 (TurboRepo: Next.js `apps/web` + NestJS `apps/backend`), portas 3000/4000 | `docker-compose.yml` |
-| `server`         | Proxy, MariaDB, MySQL 8, SQL Server, Redis, template de projeto | `docker-compose-*.yml` |
+| `server`         | Proxy, MariaDB, MySQL 8, PostgreSQL, SQL Server, Redis, Mailpit (SMTP), template de projeto | `docker-compose-*.yml` |
 
 ### `financas`
 
