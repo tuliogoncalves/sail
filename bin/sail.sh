@@ -5,6 +5,7 @@
 # Uso:
 #   sail on                                  inicia o daemon do Docker
 #   sail off                                 para o daemon do Docker
+#   sail list [<projeto>]                    lista os projetos ou os nomes curtos de um projeto
 #   sail <projeto> [<nome_curto>] <comandos-docker>
 #
 #   <projeto>     subpasta deste repo (ex.: server, efd-reinf)
@@ -15,6 +16,8 @@
 # Exemplos:
 #   sail on
 #   sail off
+#   sail list
+#   sail list server
 #   sail efd-reinf up -d
 #   sail server mariadb up -d
 #   sail server up -d
@@ -33,11 +36,14 @@ usage() {
 Uso:
   sail on
   sail off
+  sail list [<projeto>]
   sail <projeto> [<nome_curto>] <comandos-docker>
 
 Exemplos:
   sail on
   sail off
+  sail list
+  sail list server
   sail efd-reinf up -d
   sail server mariadb up -d
   sail server up -d
@@ -69,6 +75,61 @@ docker_off() {
     echo
 }
 
+resolve_project_dir() {
+    local project_name="$1"
+    local dir="$ROOT_DIR/$project_name"
+    if [ ! -d "$dir" ]; then
+        for alt in "${project_name//_/-}" "${project_name//-/_}"; do
+            if [ -d "$ROOT_DIR/$alt" ]; then
+                dir="$ROOT_DIR/$alt"
+                break
+            fi
+        done
+    fi
+
+    if [ ! -d "$dir" ]; then
+        echo "sail: projeto '$project_name' não encontrado em $ROOT_DIR" >&2
+        exit 1
+    fi
+
+    printf '%s\n' "$dir"
+}
+
+list_projects() {
+    local dir name
+    for dir in "$ROOT_DIR"/*/; do
+        [ -d "$dir" ] || continue
+        name="$(basename "$dir")"
+        [ "$name" = "bin" ] && continue
+        printf '%s\n' "$name"
+    done
+}
+
+list_project_short_names() {
+    local project_name="$1"
+    local project_dir
+    project_dir="$(resolve_project_dir "$project_name")"
+
+    local f base short
+    local found=0
+    for f in "$project_dir"/docker-compose-*.yml; do
+        [ -f "$f" ] || continue
+        base="$(basename "$f")"
+        short="${base#docker-compose-}"
+        short="${short%.yml}"
+        printf '%s\n' "$short"
+        found=1
+    done
+
+    if [ "$found" -eq 0 ]; then
+        if [ -f "$project_dir/docker-compose.yml" ]; then
+            echo "sail: projeto '$project_name' não possui nome_curto (usa docker-compose.yml)" >&2
+        else
+            echo "sail: nenhum arquivo docker-compose encontrado em '$project_name'" >&2
+        fi
+    fi
+}
+
 if [ $# -eq 0 ]; then
     usage
     exit 1
@@ -83,6 +144,18 @@ case "$1" in
         docker_off
         exit 0
         ;;
+    list)
+        shift
+        if [ $# -eq 0 ]; then
+            list_projects
+        elif [ $# -eq 1 ]; then
+            list_project_short_names "$1"
+        else
+            echo "sail: uso: sail list [<projeto>]" >&2
+            exit 1
+        fi
+        exit 0
+        ;;
     -h|--help)
         usage
         exit 0
@@ -92,20 +165,7 @@ esac
 project_name="$1"
 shift
 
-project_dir="$ROOT_DIR/$project_name"
-if [ ! -d "$project_dir" ]; then
-    for alt in "${project_name//_/-}" "${project_name//-/_}"; do
-        if [ -d "$ROOT_DIR/$alt" ]; then
-            project_dir="$ROOT_DIR/$alt"
-            break
-        fi
-    done
-fi
-
-if [ ! -d "$project_dir" ]; then
-    echo "sail: projeto '$project_name' não encontrado em $ROOT_DIR" >&2
-    exit 1
-fi
+project_dir="$(resolve_project_dir "$project_name")"
 
 compose_file="docker-compose.yml"
 if [ $# -gt 0 ] && [ -f "$project_dir/docker-compose-$1.yml" ]; then
