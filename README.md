@@ -20,7 +20,7 @@ sail_runners/
 
 
 
-│   ├── sail.sh              # CLI principal: sail on|off|<projeto> <cmd docker compose>
+│   ├── sail.sh              # CLI principal: sail on|off|list|cat|<projeto> <cmd docker compose>
 │   └── sail-dispatch.sh     # dispatcher usado pelos symlinks php/composer/artisan/node/npm/npx
 ├── server/                  # infraestrutura compartilhada: proxy, bancos, redis + template de projeto
 │   ├── docker-compose-proxy.yml     # Nginx Proxy Manager (proxy reverso)
@@ -91,6 +91,15 @@ para este repositório):
 ```bash
 sail on   # sudo systemctl start docker.socket docker
 sail off  # sudo systemctl stop docker.socket docker
+```
+
+### Listar projetos e visualizar compose
+
+```bash
+sail list              # lista as pastas de projetos na raiz do repositório
+sail list server       # lista os nomes curtos (docker-compose-<nome_curto>.yml) do projeto
+sail cat server smtp   # exibe server/docker-compose-smtp.yml
+sail cat financas      # exibe financas/docker-compose.yml
 ```
 
 ### Subir a infraestrutura compartilhada

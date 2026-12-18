@@ -6,6 +6,7 @@
 #   sail on                                  inicia o daemon do Docker
 #   sail off                                 para o daemon do Docker
 #   sail list [<projeto>]                    lista os projetos ou os nomes curtos de um projeto
+#   sail cat <projeto> [<nome_curto>]        exibe o docker-compose[-<nome_curto>].yml do projeto
 #   sail <projeto> [<nome_curto>] <comandos-docker>
 #
 #   <projeto>     subpasta deste repo (ex.: server, efd-reinf)
@@ -18,6 +19,8 @@
 #   sail off
 #   sail list
 #   sail list server
+#   sail cat server smtp
+#   sail cat financas
 #   sail efd-reinf up -d
 #   sail server mariadb up -d
 #   sail server up -d
@@ -37,6 +40,7 @@ Uso:
   sail on
   sail off
   sail list [<projeto>]
+  sail cat <projeto> [<nome_curto>]
   sail <projeto> [<nome_curto>] <comandos-docker>
 
 Exemplos:
@@ -44,6 +48,8 @@ Exemplos:
   sail off
   sail list
   sail list server
+  sail cat server smtp
+  sail cat financas
   sail efd-reinf up -d
   sail server mariadb up -d
   sail server up -d
@@ -130,6 +136,25 @@ list_project_short_names() {
     fi
 }
 
+cat_compose() {
+    local project_name="$1"
+    local short_name="${2:-}"
+    local project_dir
+    project_dir="$(resolve_project_dir "$project_name")"
+
+    local compose_file="docker-compose.yml"
+    if [ -n "$short_name" ]; then
+        compose_file="docker-compose-${short_name}.yml"
+    fi
+
+    if [ ! -f "$project_dir/$compose_file" ]; then
+        echo "sail: arquivo '$compose_file' não encontrado em $project_dir" >&2
+        exit 1
+    fi
+
+    cat "$project_dir/$compose_file"
+}
+
 if [ $# -eq 0 ]; then
     usage
     exit 1
@@ -152,6 +177,16 @@ case "$1" in
             list_project_short_names "$1"
         else
             echo "sail: uso: sail list [<projeto>]" >&2
+            exit 1
+        fi
+        exit 0
+        ;;
+    cat)
+        shift
+        if [ $# -eq 1 ] || [ $# -eq 2 ]; then
+            cat_compose "$@"
+        else
+            echo "sail: uso: sail cat <projeto> [<nome_curto>]" >&2
             exit 1
         fi
         exit 0
